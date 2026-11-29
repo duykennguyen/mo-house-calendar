@@ -171,6 +171,21 @@
       || (canQuyen === "xem" && me.canView)
       || (canQuyen === "dat" && me.canBook)
       || (canQuyen === "admin" && me.isAdmin);
+    // Lịch công khai đang tạm khóa: người chưa đăng nhập / chưa được duyệt không xem lịch
+    if (!canQuyen && me.congKhai && !C.LICH_CONG_KHAI) {
+      $("#noiDung").innerHTML = `<div class="trong">
+        <h2>Lịch đặt phòng đang tạm khóa</h2>
+        <p class="muted">${me.choDuyet
+          ? `Tài khoản ${esc(me.email)} đang chờ quản trị viên duyệt. Mở Mô Hub, ghi tên rồi bấm <b>Gửi yêu cầu duyệt</b>.`
+          : me.email
+            ? "Tài khoản của bạn chưa được cấp quyền xem lịch. Liên hệ quản trị viên nếu cần."
+            : "Lịch chỉ dành cho thành viên Mô. Đăng nhập để xem."}</p>
+        <p>${!me.email ? `<button class="btn chinh" id="vaoNgay">Đăng nhập</button>` : ""}
+           ${me.choDuyet ? `<a class="btn" href="${esc(C.HUB_URL)}">Mở Mô Hub</a>` : ""}</p>
+      </div>`;
+      const b = $("#vaoNgay"); if (b) b.onclick = hopThoaiDangNhap;
+      return;
+    }
     if (!duoc) {
       const ten = { xem: "thành viên đã được duyệt", dat: "quản trị viên và quản lý", admin: "quản trị viên" }[canQuyen];
       $("#noiDung").innerHTML = `<div class="trong">

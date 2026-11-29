@@ -13,6 +13,11 @@ window.MO_CONFIG = {
 
   // Khách có link chỉ xem được lịch trong ngần này tháng tới (quyết định 21/09/2026).
   SO_THANG_CONG_KHAI: 6,
+  // Cho người chưa đăng nhập (khách, sale) xem lịch trống/bận.
+  // TẠM KHÓA từ 29/11/2026 theo quyết định chủ dự án. Khóa thật nằm ở database
+  // (migration 20261129000001 thu hồi quyền đọc view public_availability); cờ này
+  // chỉ đổi màn hình. Muốn mở lại: đặt true VÀ chạy lại lệnh grant ghi trong migration đó.
+  LICH_CONG_KHAI: false,
   // Giá niêm yết tháng: để "Liên hệ" cho đồng bộ với web Mô House (quyết định 21/09/2026).
   HIEN_GIA_CONG_KHAI: false,
 };
