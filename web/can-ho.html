@@ -36,6 +36,14 @@
     <p class="muted">Bật <b>xuất bản</b> thì căn đó mới hiện trên lịch công khai cho khách có link.
       Nhà phải được xuất bản trước thì các căn bên trong mới hiện ra.</p>
     <div id="than"><div class="trong">Đang tải…</div></div>
+
+    <h2>Link lịch cho Airbnb (iCal)</h2>
+    <p class="muted">Mỗi căn một link. Airbnb, Booking… tự đọc link vài giờ một lần và chặn những ngày
+      căn đã có khách (giữ chỗ, đã cọc, đang ở). Link chỉ có ngày bận — không tên khách, không giá.<br>
+      Dán vào Airbnb: <b>Lịch → Tình trạng phòng trống → Kết nối lịch → Nhập lịch</b>, đúng listing của căn đó.<br>
+      Không gửi link cho người ngoài. Lỡ lộ thì bấm <b>Tạo link mới</b>: link cũ ngừng chạy ngay,
+      nhớ dán link mới vào mọi sàn đang dùng.</p>
+    <div id="dsIcal"><div class="trong">Đang tải…</div></div>
   </div>
 </div>
 
@@ -97,6 +105,7 @@
 const { sb, C, esc, $, $$, toast, tien, soTu } = Mo;
 
 let props = [], units = [], suaCan = null, suaNha = null;
+let icals = {}, loiIcal = null;   // unit_id → { token, created_at }
 $("#veHub").href = C.HUB_URL;
 
 Mo.khoiDong("admin", async () => {
@@ -107,13 +116,61 @@ Mo.khoiDong("admin", async () => {
 });
 
 async function nap() {
-  const [rp, ru] = await Promise.all([
+  const [rp, ru, ri] = await Promise.all([
     sb.from("properties").select("*").order("sort"),
     sb.from("units").select("*").order("sort"),
+    sb.from("ical_tokens").select("unit_id, token, created_at"),
   ]);
   props = rp.data ?? []; units = ru.data ?? [];
+  icals = Object.fromEntries((ri.data ?? []).map((r) => [r.unit_id, r]));
+  loiIcal = ri.error;
   $("#cNha").innerHTML = props.map((p) => `<option value="${p.id}">${esc(p.name)}</option>`).join("");
   ve();
+  veIcal();
+}
+
+// ---------- Link iCal theo căn ----------
+const linkIcal = (token) => `${C.SUPABASE_URL}/functions/v1/ical/${token}.ics`;
+
+function veIcal() {
+  if (loiIcal) {
+    $("#dsIcal").innerHTML = `<p class="muted">Chưa đọc được link iCal (${esc(loiIcal.message)}).
+      Có thể database chưa được cập nhật phần này.</p>`;
+    return;
+  }
+  // Mỗi căn một thẻ xếp dọc: đọc được trọn link trên điện thoại
+  const the = props.flatMap((p) => units.filter((u) => u.property_id === p.id && u.active).map((u) => {
+    const r = icals[u.id];
+    return `<div class="the" style="margin-bottom:10px">
+      <b>${esc(u.name)}</b> <small class="muted">· ${esc(p.name)}${r
+        ? ` · tạo ${new Date(r.created_at).toLocaleDateString("vi-VN")}` : ""}</small>
+      ${r
+        ? `<input readonly value="${esc(linkIcal(r.token))}" aria-label="Link iCal căn ${esc(u.name)}"
+             style="margin:8px 0;font-size:.8rem" onfocus="this.select()">
+           <button class="btn nho chinh" data-chep="${u.id}">Chép link</button>
+           <button class="btn chu" data-tao="${u.id}">Tạo link mới</button>`
+        : `<p class="muted">Chưa có link.</p><button class="btn nho chinh" data-tao="${u.id}">Tạo link</button>`}
+    </div>`;
+  }));
+  $("#dsIcal").innerHTML = the.length ? the.join("") : `<p class="muted">Chưa có căn nào đang khai thác.</p>`;
+
+  $("#dsIcal").onclick = (e) => {
+    const { chep, tao } = e.target.dataset;
+    if (chep) return Mo.copy(linkIcal(icals[chep].token));
+    if (tao) return taoLaiIcal(units.find((u) => u.id === tao), e.target);
+  };
+}
+
+async function taoLaiIcal(u, nut) {
+  const coRoi = !!icals[u.id];
+  if (coRoi && !confirm(`Tạo link mới cho căn ${u.name}?\n\nLink cũ ngừng chạy NGAY. Phải dán link mới vào Airbnb `
+    + `(và mọi sàn đang dùng link cũ), nếu không sàn sẽ thôi tự chặn ngày của căn này.`)) return;
+  nut.disabled = true;
+  const { error } = await sb.rpc("tao_lai_token_ical", { p_unit: u.id });
+  nut.disabled = false;
+  if (error) return toast("Lỗi: " + error.message);
+  toast(coRoi ? "Đã tạo link mới — nhớ dán vào Airbnb" : "Đã tạo link");
+  await nap();
 }
 
 function ve() {
