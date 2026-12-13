@@ -140,7 +140,8 @@
           if (!t) return "";
           const ten = b.guest_name || (b.status === "ban" ? "Đã đặt" : "(chưa ghi tên khách)");
           const bam = b.id ? "bam" : "";
-          return `<button class="thanh ${b.status} ${bam} ${t.lop}"
+          const moOta = b.chan_ota === false ? "khong-chan-ota" : "";
+          return `<button class="thanh ${b.status} ${bam} ${moOta} ${t.lop}"
             ${b.id ? `data-bk="${b.id}"` : ""} data-key="${b.key}"
             style="left:${t.x0}px; width:${t.rong}px"><span>${esc(ten)}</span></button>`;
         }).join("");
@@ -221,6 +222,7 @@
         : `${dem} đêm${b.term_type ? " · ngắn hạn" : ""}`);
       if (b.status !== "ban") dong.push(TRANG_THAI[b.status] ?? b.status);
       if (b.channel) dong.push("Kênh: " + (KENH[b.channel] ?? b.channel));
+      if (b.chan_ota === false) dong.push("Không chặn trên Airbnb");
       datThe(dong.join("<br>"), x, y);
     }
 

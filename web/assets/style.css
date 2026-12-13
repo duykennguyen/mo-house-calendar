@@ -136,6 +136,8 @@ textarea { min-height: 76px; resize: vertical; }
 .thanh.dang_o   { background: var(--dang-o);   border-left: 3px solid var(--dang-o-dam); }
 .thanh.ket_thuc { background: var(--da-out);   border-left: 3px solid var(--da-out-dam); }
 .thanh.ban      { background: var(--da-dat);   border-left: 3px solid var(--da-dat-dam); }
+/* Booking chỉ giữ trên lịch Mô, không gửi sang Airbnb (bookings.chan_ota = false): viền đứt nét */
+.thanh.khong-chan-ota { outline: 2px dashed var(--muc); outline-offset: -3px; }
 /* Khóa vì căn liên quan có khách (phòng trong căn ↔ căn chứa): sọc xám, không bấm mở booking */
 .thanh.khoa { background: repeating-linear-gradient(135deg, #E4DDD3 0 6px, #F1ECE5 6px 12px);
   border-left: 3px solid #A89E91; color: var(--tro); cursor: help; }

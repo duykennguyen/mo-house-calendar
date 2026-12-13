@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Lora:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=13">
+<link rel="stylesheet" href="assets/style.css?v=14">
 </head>
 <body>
 <div class="wrap">
@@ -123,6 +123,13 @@
       <div><label for="bBroker">Môi giới (nếu có)</label><input id="bBroker"></div>
       <div><label for="bCommission">Hoa hồng (đ)</label><input id="bCommission" inputmode="numeric"></div>
     </div>
+    <div class="hang">
+      <div><label for="bChanOta">Chặn trên Airbnb (link iCal)</label><select id="bChanOta">
+        <option value="true">Có, Airbnb chặn</option>
+        <option value="false">Không, chỉ giữ trên Mô</option></select></div>
+      <p class="muted">Chọn "Không" cho lượt giữ chỗ tạm: lịch Mô vẫn giữ ngày, Airbnb vẫn bán.
+        Airbnb cập nhật sau vài giờ.</p>
+    </div>
     <p class="nhac-tien" id="bTienTin"></p>
     <label for="bNote">Ghi chú</label><textarea id="bNote" rows="2"></textarea>
     <p class="muted" id="bMsg"></p>
@@ -161,7 +168,7 @@
 <script src="config.js?v=11"></script>
 <script src="assets/app.js?v=13"></script>
 <script src="assets/du-lieu.js?v=12"></script>
-<script src="assets/lich.js?v=12"></script>
+<script src="assets/lich.js?v=13"></script>
 <script>
 const { sb, C, esc, $, $$, toast, vnToday, themNgay, themThang, soNgay, ddmm, ddmmyy, when,
         tien, soTu, TRANG_THAI, KENH, COC, LOAI_TIEN, laOTA, conThu } = Mo;
@@ -350,6 +357,7 @@ function moForm(b, unitId, ngay) {
   $("#bCoc").value = b?.security_deposit ?? "";
   $("#bCocTT").value = b?.security_deposit_status ?? "chua_thu";
   $("#bFree").value = String(!!b?.is_free);
+  $("#bChanOta").value = String(b?.chan_ota ?? true);
   $("#bNote").value = b?.note ?? "";
   $("#bMsg").textContent = "";
   theoKenh(); if (!b) goiYGia(); demDem();
@@ -372,6 +380,7 @@ async function luuBooking() {
     security_deposit: soTu($("#bCoc").value),
     security_deposit_status: $("#bCocTT").value,
     is_free: $("#bFree").value === "true",
+    chan_ota: $("#bChanOta").value === "true",
     note: $("#bNote").value.trim() || null,
     guest_id: $("#bGuest").value || null,
   };
