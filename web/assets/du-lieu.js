@@ -99,6 +99,7 @@
   const LOAI_CAN = {
     nguyen_can: "Nguyên căn", studio: "Studio", "1pn": "1 phòng ngủ",
     "2pn": "2 phòng ngủ", "3pn": "3 phòng ngủ", penthouse: "Penthouse",
+    phong: "Phòng riêng",
   };
   // Dòng mô tả ngắn dưới tên căn: "1PN · 3 khách · 70 m²"
   function motaCan(u) {

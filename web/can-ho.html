@@ -14,7 +14,7 @@
 <title>Căn &amp; giá — Mô House Calendar</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Lora:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=12">
+<link rel="stylesheet" href="assets/style.css?v=13">
 </head>
 <body>
 <div class="wrap hep">
@@ -58,8 +58,12 @@
         <option value="">—</option><option value="nguyen_can">Nguyên căn</option>
         <option value="studio">Studio</option><option value="1pn">1 phòng ngủ</option>
         <option value="2pn">2 phòng ngủ</option><option value="3pn">3 phòng ngủ</option>
-        <option value="penthouse">Penthouse</option></select></div>
+        <option value="penthouse">Penthouse</option><option value="phong">Phòng riêng</option></select></div>
     </div>
+    <label for="cCha">Nằm trong căn</label>
+    <select id="cCha"></select>
+    <p class="muted">Dùng cho phòng cho thuê riêng nằm trong một căn lớn (Lá É, Húng Quế trong Thơm):
+      căn lớn có khách thì phòng tự khóa, phòng có khách thì căn lớn tự khóa, các phòng không khóa nhau.</p>
     <div class="hang-3">
       <div><label for="cPn">Số phòng ngủ</label><input id="cPn" inputmode="numeric"></div>
       <div><label for="cKhach">Sức chứa (khách)</label><input id="cKhach" inputmode="numeric"></div>
@@ -99,8 +103,8 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="config.js?v=11"></script>
-<script src="assets/app.js?v=12"></script>
-<script src="assets/du-lieu.js?v=11"></script>
+<script src="assets/app.js?v=13"></script>
+<script src="assets/du-lieu.js?v=12"></script>
 <script>
 const { sb, C, esc, $, $$, toast, tien, soTu } = Mo;
 
@@ -125,6 +129,7 @@ async function nap() {
   icals = Object.fromEntries((ri.data ?? []).map((r) => [r.unit_id, r]));
   loiIcal = ri.error;
   $("#cNha").innerHTML = props.map((p) => `<option value="${p.id}">${esc(p.name)}</option>`).join("");
+  $("#cNha").onchange = () => veChonCha(suaCan);
   ve();
   veIcal();
 }
@@ -190,7 +195,8 @@ function ve() {
         <thead><tr><th>Căn</th><th>Loại</th><th class="so">PN</th><th class="so">Khách</th><th class="so">m²</th>
           <th class="so">Giá tháng</th><th class="so">Giá đêm</th><th>Công khai</th><th></th></tr></thead>
         <tbody>${ds.map((u) => `<tr>
-          <td><b>${esc(u.name)}</b><br><small class="muted">${esc(u.code)}</small></td>
+          <td><b>${esc(u.name)}</b><br><small class="muted">${esc(u.code)}${u.parent_unit_id
+            ? ` · trong ${esc(units.find((x) => x.id === u.parent_unit_id)?.name ?? "?")}` : ""}</small></td>
           <td>${esc(Mo.LOAI_CAN[u.unit_type] ?? u.unit_type ?? "—")}</td>
           <td class="so">${u.bedrooms ?? "—"}</td>
           <td class="so">${u.max_guests ?? "—"}</td>
@@ -212,6 +218,15 @@ function ve() {
 }
 
 // ---------- Căn ----------
+// Căn chứa được chọn: cùng nhà, chính nó không nằm trong căn nào, và không phải căn đang sửa
+function veChonCha(u) {
+  const nha = $("#cNha").value;
+  const ds = units.filter((x) => x.property_id === nha && !x.parent_unit_id && x.id !== u?.id);
+  $("#cCha").innerHTML = `<option value="">— Không (căn độc lập)</option>` +
+    ds.map((x) => `<option value="${x.id}">${esc(x.name)}</option>`).join("");
+  $("#cCha").value = u?.parent_unit_id ?? "";
+}
+
 function moCan(u, propertyId) {
   suaCan = u ?? null;
   $("#cTitle").textContent = u ? `Sửa căn — ${u.name}` : "Căn mới";
@@ -228,6 +243,7 @@ function moCan(u, propertyId) {
   $("#cActive").value = String(u ? u.active : true);
   $("#cXuatBan").value = String(u ? u.is_published : false);
   $("#cGhiChu").value = u?.note ?? "";
+  veChonCha(u);
   $("#cMsg").textContent = "";
   $("#dlgCan").showModal();
 }
@@ -248,6 +264,7 @@ async function luuCan() {
     active: $("#cActive").value === "true",
     is_published: $("#cXuatBan").value === "true",
     note: $("#cGhiChu").value.trim() || null,
+    parent_unit_id: $("#cCha").value || null,
   };
   if (!row.code || !row.name) return ($("#cMsg").textContent = "Điền mã căn và tên căn.");
   if (row.area_m2 !== null && !isFinite(row.area_m2)) return ($("#cMsg").textContent = "Diện tích phải là số.");
@@ -260,7 +277,7 @@ async function luuCan() {
   if (error) {
     return ($("#cMsg").textContent = error.code === "23505"
       ? "Nhà này đã có căn dùng mã đó. Đổi mã khác."
-      : "Lỗi: " + error.message);
+      : error.message);
   }
   $("#dlgCan").close(); toast(suaCan ? "Đã lưu căn" : "Đã thêm căn"); await nap();
 }

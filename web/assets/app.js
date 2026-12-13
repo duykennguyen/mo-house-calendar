@@ -366,6 +366,7 @@
 
   // Nhãn ngắn của loại căn để hiện ở góc phải cột tên căn trên lịch
   function nhanLoaiCan(u) {
+    if (u.unit_type === "phong") return "Phòng";
     if (u.bedrooms) return u.bedrooms + "PN";
     const m = { nguyen_can: "Nguyên căn", studio: "Studio", penthouse: "Penthouse" };
     return m[u.unit_type] || "";
