@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Lora:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=16">
+<link rel="stylesheet" href="assets/style.css?v=17">
 </head>
 <body>
 <div class="wrap">
@@ -75,14 +75,9 @@
 <dialog id="dlgBooking" class="form-bk">
   <div class="dau"><h3 id="bkTitle">Booking mới</h3><button class="btn chu" data-close>Đóng</button></div>
   <div class="than">
+    <div class="cot">
     <section class="nhom">
-      <div class="hang">
-        <div><label for="bUnit">Căn</label><select id="bUnit"></select></div>
-        <div><label for="bStatus">Trạng thái</label><select id="bStatus">
-          <option value="giu_cho">Giữ chỗ</option><option value="da_coc">Đã cọc</option>
-          <option value="dang_o">Đang ở</option><option value="ket_thuc">Kết thúc</option>
-          <option value="huy">Hủy</option></select></div>
-      </div>
+      <label for="bUnit">Căn</label><select id="bUnit"></select>
       <label for="bGuest">Khách</label>
       <div class="o-kem">
         <select id="bGuest"><option value="">— Chọn khách đã có —</option></select>
@@ -104,8 +99,15 @@
         <div><label for="bStart">Ngày vào</label><input id="bStart" type="date"></div>
         <div><label for="bEnd">Ngày trả phòng</label><input id="bEnd" type="date"></div>
       </div>
+      <label for="bStatus">Trạng thái</label><select id="bStatus">
+        <option value="giu_cho">Giữ chỗ</option><option value="da_coc">Đã cọc</option>
+        <option value="dang_o">Đang ở</option><option value="ket_thuc">Kết thúc</option>
+        <option value="huy">Hủy</option></select>
+      <label for="bNote">Ghi chú</label><textarea id="bNote" rows="2"></textarea>
     </section>
+    </div>
 
+    <div class="cot">
     <section class="nhom">
       <div class="nhom-dau"><h4>Tiền phòng</h4>
         <div class="doan" id="oCachGia" role="radiogroup" aria-label="Cách ghi giá">
@@ -117,6 +119,22 @@
       <p class="phep-tinh" id="bPhepTinh" aria-live="polite"></p>
     </section>
 
+    <details class="nhom o-coc" id="bkCoc">
+      <summary><h4>Trả trước và cọc</h4><span class="tom-tat" id="ttCoc"></span></summary>
+      <div class="hang">
+        <div><label for="bDeposit">Khách trả trước (đ)</label><input id="bDeposit" inputmode="numeric" data-tien></div>
+        <div><label for="bDepStatus">Tình trạng</label><select id="bDepStatus">
+          <option value="chua_nhan">Chưa trả trước</option>
+          <option value="da_nhan">Đã trả trước</option>
+          <option value="khau_tru">Đã trừ vào tiền phòng</option></select></div>
+        <div><label for="bCoc">Cọc bảo đảm (đ)</label><input id="bCoc" inputmode="numeric" data-tien></div>
+        <div><label for="bCocTT">Tình trạng</label><select id="bCocTT"></select></div>
+      </div>
+      <p class="muted">Trả trước trừ thẳng vào tiền phòng, không hoàn lại. Cọc bảo đảm thì hoàn lại cuối kỳ.</p>
+    </details>
+    </div>
+
+    <div class="cot">
     <section class="nhom">
       <h4>Nguồn khách</h4>
       <div class="hang">
@@ -139,28 +157,14 @@
       </div>
     </section>
 
-    <details class="nhom o-coc" id="bkCoc">
-      <summary><h4>Trả trước và cọc</h4><span class="tom-tat" id="ttCoc"></span></summary>
-      <div class="hang">
-        <div><label for="bDeposit">Khách trả trước (đ)</label><input id="bDeposit" inputmode="numeric" data-tien></div>
-        <div><label for="bDepStatus">Tình trạng</label><select id="bDepStatus">
-          <option value="chua_nhan">Chưa trả trước</option>
-          <option value="da_nhan">Đã trả trước</option>
-          <option value="khau_tru">Đã trừ vào tiền phòng</option></select></div>
-        <div><label for="bCoc">Cọc bảo đảm (đ)</label><input id="bCoc" inputmode="numeric" data-tien></div>
-        <div><label for="bCocTT">Tình trạng</label><select id="bCocTT"></select></div>
-      </div>
-      <p class="muted">Trả trước trừ thẳng vào tiền phòng, không hoàn lại. Cọc bảo đảm thì hoàn lại cuối kỳ.</p>
-    </details>
-
     <details class="nhom" id="bkThem">
-      <summary><h4>Ghi chú và tùy chọn</h4><span class="tom-tat" id="ttThem"></span></summary>
-      <label for="bNote">Ghi chú</label><textarea id="bNote" rows="2"></textarea>
+      <summary><h4>Tùy chọn khác</h4><span class="tom-tat" id="ttThem"></span></summary>
       <label class="o-tick"><input type="checkbox" id="bFree">
         <span>Miễn phí tiền phòng<small>Không tính vào doanh thu, dịch vụ phát sinh vẫn thu</small></span></label>
       <label class="o-tick"><input type="checkbox" id="bChanOta">
         <span>Chặn ngày này trên Airbnb<small>Bỏ chọn nếu chỉ giữ tạm: lịch Mô vẫn giữ, Airbnb vẫn bán</small></span></label>
     </details>
+    </div>
   </div>
   <p class="loi-form" id="bMsg" role="alert"></p>
   <div class="chan">
@@ -251,7 +255,7 @@ Mo.khoiDong(null, async (nguoi) => {
     if (chon("bCachHH") === "so_tien") chamHangNghin(e.target);
     veTien();
   };
-  ["#bFree", "#bChanOta", "#bNote", "#bDepStatus", "#bCocTT", "#bStart", "#bEnd"]
+  ["#bFree", "#bChanOta", "#bDepStatus", "#bCocTT", "#bStart", "#bEnd"]
     .forEach((id) => ($(id).onchange = veTien));
   $("#bKhachMoi").onclick = () => {
     const o = $(".khach-moi");
@@ -404,7 +408,6 @@ function veTien() {
   $("#ttThem").textContent = [
     mienPhi ? "Miễn phí tiền phòng" : "",
     $("#bChanOta").checked ? "" : "Không chặn Airbnb",
-    $("#bNote").value.trim() ? "Có ghi chú" : "",
   ].filter(Boolean).join(" · ");
 
   const conLai = !ota && truoc && daNhan ? tong - truoc : null;
@@ -507,8 +510,9 @@ function moForm(b, unitId, ngay) {
   truocDo = null; giaGoiY = "";
   napGia(b); napHoaHong(b);
   theoKenh(); goiYGia();
-  $("#bkCoc").open = !!(b?.deposit_amount || b?.security_deposit);
-  $("#bkThem").open = !!(b?.note || b?.is_free || b?.chan_ota === false);
+  const manRong = matchMedia("(min-width: 620px)").matches;   // đủ chỗ thì mở hết, khỏi phải bấm
+  $("#bkCoc").open = manRong || !!(b?.deposit_amount || b?.security_deposit);
+  $("#bkThem").open = manRong || !!(b?.is_free || b?.chan_ota === false);
   $("#dlgBooking").showModal();
   $("#dlgBooking .than").scrollTop = 0;
 }

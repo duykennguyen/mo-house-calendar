@@ -259,6 +259,50 @@ dialog.form-bk .nhom p.muted { margin: 10px 0 0; }
 .tong-tien small.co { color: var(--canh-bao); }
 .tong-tien b { font-size: 1.2rem; font-weight: 600; }
 
+/* Máy tính: xếp cột và thu gọn ô để thấy hết booking mà không phải cuộn */
+@media (min-width: 620px) {
+  dialog.form-bk { width: min(1120px, 97vw); }
+  dialog.form-bk[open] { max-height: 97vh; max-height: 97dvh; }
+  dialog.form-bk .dau { padding: 7px 16px; }
+  dialog.form-bk .chan { padding: 8px 16px; align-items: center; }
+  dialog.form-bk .than { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 4px 0 6px; }
+  .form-bk .cot { padding: 0 16px; }
+  .form-bk .cot + .cot { border-left: 1px solid var(--vien); }
+  .form-bk .cot:last-child { grid-column: 1 / -1; border-left: none; display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; }
+  .form-bk .cot:last-child .nhom { border-bottom: none; border-top: 1px solid var(--vien); }
+  .form-bk .nhom { padding: 7px 0 9px; }
+  .form-bk .nhom:last-child { border-bottom: none; }
+  .form-bk label { margin: 5px 0 2px; font-size: .8rem; line-height: 1.35; }
+  .form-bk .doan label, .form-bk .o-tick { margin: 0; }
+  .form-bk .o-tick { margin-top: 6px; font-size: .86rem; gap: 8px; }
+  .form-bk .o-tick input { width: 16px; height: 16px; }
+  .form-bk input, .form-bk select, .form-bk textarea { padding: 3px 9px; font-size: .9rem; line-height: 1.4; min-height: 30px; }
+  .form-bk .o-tick input { min-height: 0; }
+  .form-bk select { padding: 3px 6px; }
+  .form-bk input[type=date] { padding: 3px 7px; }
+  .form-bk textarea { min-height: 46px; display: block; }
+  .form-bk .o-don-vi input { font-size: 1rem; padding-right: 76px; }
+  .form-bk .hang { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 10px; }
+  .form-bk .doan span { padding: 4px 10px; font-size: .82rem; }
+  .form-bk .o-kem > .btn { padding: 4px 10px; font-size: .86rem; }
+  .form-bk .chan .btn { padding: 6px 14px; flex: none; }
+  .form-bk .phep-tinh { margin-top: 4px; font-size: .82rem; line-height: 1.35; }
+  .form-bk .nhom p.muted { margin: 6px 0 0; font-size: .78rem; line-height: 1.35; }
+  .form-bk .tong-tien { flex-direction: row; align-items: baseline; flex-wrap: wrap; gap: 0 10px; }
+  .form-bk .loi-form { padding: 6px 16px; }
+  /* Mục gập đã mở sẵn: tiêu đề thành chữ thường, không cần bấm */
+  .form-bk .nhom[open] summary { pointer-events: none; }
+  .form-bk .nhom[open] summary::after, .form-bk .nhom[open] .tom-tat { display: none; }
+}
+@media (min-width: 860px) {
+  dialog.form-bk .than { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .form-bk .cot:last-child { grid-column: auto; border-left: 1px solid var(--vien); display: block; }
+  .form-bk .cot:last-child .nhom { border-top: none; }
+  .form-bk .cot:last-child .nhom:first-child { border-bottom: 1px solid var(--vien); }
+}
+@media (max-width: 619px) { .form-bk .cot:not(:last-child) > .nhom:last-child { border-bottom: 1px solid var(--vien); } }
+
 /* ---------- Nhãn tình trạng thanh toán ---------- */
 .nhan-tt { display: inline-block; margin-left: 8px; padding: 3px 11px; border-radius: 999px;
   font-family: var(--sans); font-size: .78rem; font-weight: 600; color: #fff; vertical-align: 2px; }
