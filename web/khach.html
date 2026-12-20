@@ -14,7 +14,7 @@
 <title>Khách — Mô House Calendar</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Lora:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=14">
+<link rel="stylesheet" href="assets/style.css?v=15">
 </head>
 <body>
 <div class="wrap hep">
@@ -70,7 +70,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="config.js?v=11"></script>
-<script src="assets/app.js?v=13"></script>
+<script src="assets/app.js?v=14"></script>
 <script src="assets/du-lieu.js?v=12"></script>
 <script>
 const { sb, C, esc, $, $$, toast, ddmmyy, soNgay, tien } = Mo;
@@ -135,12 +135,12 @@ function moLichSu(id) {
   const l = luotCuaKhach(id);
   $("#lsTitle").textContent = `Lịch sử — ${g.full_name}`;
   $("#lsBody").innerHTML = l.length ? `<div class="bang-khung"><table class="bang">
-    <thead><tr><th>Căn</th><th>Vào</th><th>Trả</th><th class="so">Đêm</th><th class="so">Giá</th><th>Trạng thái</th></tr></thead>
+    <thead><tr><th>Căn</th><th>Vào</th><th>Trả</th><th class="so">Đêm</th><th class="so">Tiền phòng</th><th>Trạng thái</th></tr></thead>
     <tbody>${l.map((b) => {
       const u = D.units.find((x) => x.id === b.unit_id);
       return `<tr><td>${esc(u ? Mo.tenCan(u, D.props) : "—")}</td><td>${ddmmyy(b.start_date)}</td>
         <td>${ddmmyy(b.end_date)}</td><td class="so">${soNgay(b.start_date, b.end_date)}</td>
-        <td class="so">${b.is_free ? "Miễn phí" : tien(b.rent_amount)}</td><td>${TRANG_THAI[b.status] ?? b.status}</td></tr>`;
+        <td class="so">${b.is_free ? "Miễn phí" : tien(b.rent_amount == null ? null : Mo.tongTienPhong(b))}</td><td>${TRANG_THAI[b.status] ?? b.status}</td></tr>`;
     }).join("")}</tbody></table></div>`
     : `<p class="muted">Khách này chưa có lượt thuê nào.</p>`;
   $("#dlgLichSu").showModal();

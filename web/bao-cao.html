@@ -14,7 +14,7 @@
 <title>Báo cáo — Mô House Calendar</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Lora:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=14">
+<link rel="stylesheet" href="assets/style.css?v=15">
 </head>
 <body>
 <div class="wrap">
@@ -57,7 +57,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="config.js?v=11"></script>
-<script src="assets/app.js?v=13"></script>
+<script src="assets/app.js?v=14"></script>
 <script src="assets/du-lieu.js?v=12"></script>
 <script>
 const { sb, C, esc, $, $$, toast, vnToday, themNgay, themThang, dauThang, soNgay,
@@ -138,7 +138,12 @@ function canTrongLoc(f) {
   return D.units.filter((u) => (!f.nha || u.property_id === f.nha) && (!f.can || u.id === f.can));
 }
 // Tiền phòng của một lượt — lượt miễn phí thì bằng 0 ở MỌI bảng, không chỉ ở chi tiết
-const tienPhong = (b) => (b.is_free ? 0 : (b.rent_amount ?? 0));
+const tienPhong = (b) => (b.is_free ? 0 : Mo.tongTienPhong(b));
+// Tiền phòng một đêm, để phân bổ theo ngày: khách thuê tháng lấy giá tháng chia số
+// ngày của tháng đó, còn lại lấy tổng tiền chia tổng số đêm.
+const tienMoiDem = (b, ngayCuaThang) => b.is_free ? 0
+  : Mo.laGiaThang(b) ? (b.rent_amount ?? 0) / ngayCuaThang
+  : (b.rent_amount ?? 0) / (soNgay(b.start_date, b.end_date) || 1);
 // Như bookingTrongLoc nhưng bỏ điều kiện ngày lưu trú: dùng cho cách tính theo
 // ngày thực thu, vì tiền có thể thu trước hoặc sau kỳ ở rất xa.
 function bookingKhongTheoNgay(f) {
@@ -204,12 +209,10 @@ function raiDoanhThu(b, cach, gom) {
   if (cach === "tra") return gom(dauThang(b.end_date), tong);
   // phân bổ theo đêm: dài hạn lấy giá tháng chia số ngày của tháng,
   // ngắn hạn lấy tổng tiền chia tổng số đêm
-  const tongDem = soNgay(b.start_date, b.end_date);
   for (let m = dauThang(b.start_date); m < b.end_date; m = themThang(m, 1)) {
     const d = giaoDem(b.start_date, b.end_date, m, themThang(m, 1));
     if (!d) continue;
-    const ngay = ngayTrongThang(m);
-    gom(m, (b.term_type === "dai_han" ? tong / ngay : tong / (tongDem || 1)) * d);
+    gom(m, tienMoiDem(b, ngayTrongThang(m)) * d);
   }
 }
 
@@ -403,10 +406,7 @@ function sheetThang(f) {
         const d = giaoDem(b.start_date, b.end_date, m, mEnd);
         if (!d) continue;
         demBan += d;
-        const tongDem = soNgay(b.start_date, b.end_date);
-        doanhThu += (b.term_type === "dai_han"
-          ? tienPhong(b) / ngay
-          : tienPhong(b) / (tongDem || 1)) * d;
+        doanhThu += tienMoiDem(b, ngay) * d;
       }
       if (!demBan) continue;
       const idB = new Set(ds.filter((x) => x.unit_id === u.id).map((x) => x.id));
@@ -714,11 +714,7 @@ function veThang(f) {
         const d = giaoDem(b.start_date, b.end_date, m, mEnd);
         if (!d) continue;
         demBan += d;
-        const tongDem = soNgay(b.start_date, b.end_date);
-        const moiDem = b.term_type === "dai_han"
-          ? tienPhong(b) / ngay
-          : tienPhong(b) / (tongDem || 1);
-        doanhThu += moiDem * d;
+        doanhThu += tienMoiDem(b, ngay) * d;
       }
       const idB = new Set(ds.filter((x) => x.unit_id === u.id).map((x) => x.id));
       const thucThu = payments.filter((t) => idB.has(t.booking_id) && t.paid_date

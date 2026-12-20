@@ -221,7 +221,36 @@
   const laOTA = (kenh) => KENH_OTA.includes(kenh);
   // Số còn phải thu khi khách nhận phòng
   const conThu = (b) => laOTA(b.channel) ? 0
-    : Math.max(0, (b.rent_amount ?? 0) - (b.deposit_amount ?? 0));
+    : Math.max(0, tongTienPhong(b) - (b.deposit_amount ?? 0));
+
+  // ---------- Tiền phòng của cả kỳ ở ----------
+  // `bookings.rent_amount` là giá MỘT THÁNG khi khách thuê tháng, còn khách thuê đêm
+  // và kênh OTA là tổng tiền cả kỳ. Muốn ra tổng thì luôn gọi tongTienPhong().
+  const laGiaThang = (b) => b.term_type === "dai_han" && !laOTA(b.channel);
+
+  // Độ dài kỳ ở để nhân với đơn giá: { so: 1.5, chu: "1 tháng 15 ngày" }.
+  // Ngày lẻ tính theo số ngày của tháng đang dở; thuê tháng mà ở chưa đủ tháng tính tròn 1 tháng.
+  function kyThue(b) {
+    if (!b.start_date || !b.end_date || b.end_date <= b.start_date) return { so: 0, chu: "—" };
+    if (b.term_type !== "dai_han") {
+      const n = soNgay(b.start_date, b.end_date);
+      return { so: n, chu: n + " đêm" };
+    }
+    let k = 0;
+    while (themThang(b.start_date, k + 1) <= b.end_date) k++;
+    if (!k) return { so: 1, chu: "1 tháng" };
+    const moc = themThang(b.start_date, k), le = soNgay(moc, b.end_date);
+    return { so: k + le / soNgay(moc, themThang(b.start_date, k + 1)),
+             chu: k + " tháng" + (le ? ` ${le} ngày` : "") };
+  }
+
+  function tongTienPhong(b) {
+    const gia = b.rent_amount ?? 0;
+    if (!laGiaThang(b)) return gia;
+    const { so } = kyThue(b);
+    // Có ngày lẻ thì làm tròn tới nghìn đồng
+    return Number.isInteger(so) ? gia * so : Math.round(gia * so / 1000) * 1000;
+  }
 
   // ---------- Xuất Excel ----------
   // Thư viện SheetJS chỉ tải khi người dùng bấm xuất, để trang lịch vẫn nhẹ.
@@ -336,7 +365,7 @@
     const ota = laOTA(b.channel);
     const mienPhi = !!b.is_free;
     const tienDvu = (dvu || []).reduce((s, d) => s + (d.amount ?? 0), 0);
-    const tienPhong = mienPhi ? 0 : (b.rent_amount ?? 0);
+    const tienPhong = mienPhi ? 0 : tongTienPhong(b);
     const tongPhaiThu = tienPhong + tienDvu;
     const traTruoc = ["da_nhan", "khau_tru"].includes(b.deposit_status) ? (b.deposit_amount ?? 0) : 0;
     const thuCacKy = (thu || []).reduce((s, t) => s + (t.amount_paid ?? 0), 0);
@@ -377,6 +406,7 @@
     vnToday, d2iso, iso2d, themNgay, themThang, dauThang, soNgay, soThang, ngayTrongThang,
     ddmm, ddmmyy, nhanThang, when, tien, soTu, phanTram,
     TEN_VAI, TRANG_THAI, KENH, COC, LOAI_TIEN, KENH_OTA, laOTA, conThu,
+    laGiaThang, kyThue, tongTienPhong,
     xuatExcel, serial, DINH_DANG,
     LOAI_THU_KHAC, PHAN_LOAI_CHI, luuLoc, docLoc, noiLoc, dauThangNay, sauThangNay,
     HINH_THUC, TT_COC, tinhThanhToan, nhanThanhToan, nhanLoaiCan,

@@ -216,6 +216,46 @@ dialog.rong textarea { min-height: 50px; }
 .o-ro { display: block; border: 1px solid var(--vien); border-radius: 8px; padding: 9px 11px;
   background: var(--nen); color: var(--tro); }
 
+/* ---------- Form booking: chia nhóm, ô nào ít dùng thì gập lại ---------- */
+dialog.form-bk { width: min(620px, 96vw); }
+dialog.form-bk .than { max-height: 70vh; padding: 0 20px; }
+dialog.form-bk textarea { min-height: 56px; }
+.nhom { padding: 14px 0 16px; border-bottom: 1px solid var(--vien); }
+.nhom:last-child { border-bottom: none; }
+.nhom h4 { margin: 0; font: 600 .95rem/1.3 var(--sans); }
+.nhom-dau { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; }
+.nhom summary { display: flex; align-items: baseline; gap: 10px; cursor: pointer; list-style: none; }
+.nhom summary::-webkit-details-marker { display: none; }
+.nhom summary::after { content: "+"; margin-left: auto; font-size: 1.15rem; line-height: 1; color: var(--nau-dam); }
+.nhom[open] summary::after { content: "−"; }
+.tom-tat { color: var(--tro); font-size: .85rem; }
+.o-kem { display: flex; gap: 8px; }
+.o-kem > input, .o-kem > select { flex: 1; min-width: 0; }
+.o-kem > .btn, .o-kem > .doan { flex: none; }
+/* Cụm nút chọn một trong hai */
+.doan { display: inline-flex; border: 1px solid var(--vien); border-radius: 8px; overflow: hidden; background: var(--giay); }
+.doan label { position: relative; margin: 0; display: flex; cursor: pointer; color: var(--tro); }
+.doan label + label { border-left: 1px solid var(--vien); }
+.doan input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.doan span { padding: 7px 13px; display: flex; align-items: center; white-space: nowrap; }
+.doan input:checked + span { background: var(--nau-dam); color: #fff; }
+.doan input:focus-visible + span { outline: 2px solid var(--muc); outline-offset: -3px; }
+.o-don-vi { position: relative; }
+.o-don-vi input { padding-right: 88px; font-size: 1.1rem; font-weight: 500; }
+.o-don-vi span { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--tro);
+  font-size: .88rem; pointer-events: none; }
+.phep-tinh { margin: 7px 0 0; font-size: .88rem; color: var(--nau-dam); }
+dialog.form-bk .nhom p.muted { margin: 10px 0 0; }
+.phep-tinh:empty, .loi-form:empty { display: none; }
+.o-tick { display: flex; gap: 10px; align-items: flex-start; margin: 12px 0 0; color: var(--muc); font-size: .92rem; cursor: pointer; }
+.o-tick input { width: 18px; height: 18px; margin: 2px 0 0; flex: none; accent-color: var(--nau-dam); }
+.o-tick small { display: block; color: var(--tro); }
+.loi-form { margin: 0; padding: 10px 20px; color: var(--canh-bao); font-size: .9rem; border-top: 1px solid var(--vien); }
+.tong-tien { margin-right: auto; display: flex; flex-direction: column; line-height: 1.3; }
+.tong-tien small { color: var(--tro); font-size: .8rem; }
+.tong-tien small.co { color: var(--canh-bao); }
+.tong-tien b { font-size: 1.2rem; font-weight: 600; }
+
 /* ---------- Nhãn tình trạng thanh toán ---------- */
 .nhan-tt { display: inline-block; margin-left: 8px; padding: 3px 11px; border-radius: 999px;
   font-family: var(--sans); font-size: .78rem; font-weight: 600; color: #fff; vertical-align: 2px; }
@@ -321,6 +361,11 @@ table.bang.tt-tien tr.tong td { background: var(--nen); }
   .btn, .tabs button { min-height: 40px; }   /* đủ to để bấm bằng ngón tay */
   .hang, .hang-3 { grid-template-columns: 1fr; }
   .rong-2 { grid-column: span 1; }
+  .form-bk .hang { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 10px; }   /* ô ngắn, xếp đôi cho đỡ cuộn */
+  dialog.form-bk .than { padding: 0 16px; }
+  .form-bk input[type=date] { padding: 10px 8px; font-size: .95rem; }
+  .doan span { min-height: 40px; }
+  .tong-tien { flex: 1 0 100%; }
   h1 { font-size: 1.3rem; }
   label { margin: 8px 0 3px; }
   input, select, textarea { padding: 10px 11px; }   /* ≥16px vùng chạm, iOS không tự phóng to */

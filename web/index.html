@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Lora:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=14">
+<link rel="stylesheet" href="assets/style.css?v=15">
 </head>
 <body>
 <div class="wrap">
@@ -72,69 +72,101 @@
   </footer>
 </div>
 
-<dialog id="dlgBooking" class="rong">
+<dialog id="dlgBooking" class="form-bk">
   <div class="dau"><h3 id="bkTitle">Booking mới</h3><button class="btn chu" data-close>Đóng</button></div>
   <div class="than">
-    <div class="hang-3">
-      <div><label for="bUnit">Căn</label><select id="bUnit"></select></div>
-      <div><label for="bTerm">Kiểu thuê</label><select id="bTerm">
-        <option value="dai_han">Dài hạn (theo tháng)</option>
-        <option value="ngan_han">Ngắn hạn (theo đêm)</option></select></div>
-      <div><label for="bStatus">Trạng thái</label><select id="bStatus">
-        <option value="giu_cho">Giữ chỗ</option><option value="da_coc">Đã cọc</option>
-        <option value="dang_o">Đang ở</option><option value="ket_thuc">Kết thúc</option>
-        <option value="huy">Hủy</option></select></div>
-    </div>
-    <div class="hang-3">
-      <div><label for="bStart">Ngày vào</label><input id="bStart" type="date"></div>
-      <div><label for="bEnd">Ngày trả phòng</label><input id="bEnd" type="date"></div>
-      <div><label for="bSoDem">Số đêm</label>
-        <output class="o-ro" id="bSoDem" title="Ngày trả phòng không tính đêm đó">—</output></div>
-    </div>
-    <div class="hang-3">
-      <div class="rong-2"><label for="bGuest">Khách</label>
-        <select id="bGuest"><option value="">— Chọn khách đã có —</option></select></div>
-      <div><label for="bKhachMoi">&nbsp;</label>
-        <button type="button" class="btn" id="bKhachMoi">+ Khách mới</button></div>
-    </div>
-    <div class="hang khach-moi hide">
-      <div><label for="bGuestName">Tên khách mới</label><input id="bGuestName" placeholder="Nguyễn Văn A"></div>
-      <div><label for="bGuestPhone">Số điện thoại</label><input id="bGuestPhone" inputmode="tel" placeholder="09…"></div>
-    </div>
-    <div class="hang-3">
-      <div><label for="bRent" id="lblGia">Tổng tiền thuê (đ)</label><input id="bRent" inputmode="numeric"></div>
-      <div class="o-coc"><label for="bDeposit">Khách trả trước (đ)</label><input id="bDeposit" inputmode="numeric"></div>
-      <div class="o-coc"><label for="bDepStatus">Tình trạng trả trước</label><select id="bDepStatus">
-        <option value="chua_nhan">Chưa trả trước</option>
-        <option value="da_nhan">Đã trả trước</option>
-        <option value="khau_tru">Đã trừ vào tiền phòng</option></select></div>
-    </div>
-    <div class="hang-3">
-      <div class="o-coc"><label for="bCoc">Cọc bảo đảm (đ)</label><input id="bCoc" inputmode="numeric"></div>
-      <div class="o-coc"><label for="bCocTT">Tình trạng cọc bảo đảm</label><select id="bCocTT"></select></div>
-      <div><label for="bFree">Miễn phí tiền phòng</label><select id="bFree">
-        <option value="false">Không</option><option value="true">Có — không thu tiền phòng</option></select></div>
-    </div>
-    <div class="hang-3">
-      <div><label for="bChannel">Kênh</label><select id="bChannel">
-        <option value="truc_tiep">Trực tiếp</option><option value="moi_gioi">Môi giới</option>
-        <option value="airbnb">Airbnb</option><option value="booking">Booking.com</option>
-        <option value="agoda">Agoda</option><option value="khac">Khác</option></select></div>
-      <div><label for="bBroker">Môi giới (nếu có)</label><input id="bBroker"></div>
-      <div><label for="bCommission">Hoa hồng (đ)</label><input id="bCommission" inputmode="numeric"></div>
-    </div>
-    <div class="hang">
-      <div><label for="bChanOta">Chặn trên Airbnb (link iCal)</label><select id="bChanOta">
-        <option value="true">Có, Airbnb chặn</option>
-        <option value="false">Không, chỉ giữ trên Mô</option></select></div>
-      <p class="muted">Chọn "Không" cho lượt giữ chỗ tạm: lịch Mô vẫn giữ ngày, Airbnb vẫn bán.
-        Airbnb cập nhật sau vài giờ.</p>
-    </div>
-    <p class="nhac-tien" id="bTienTin"></p>
-    <label for="bNote">Ghi chú</label><textarea id="bNote" rows="2"></textarea>
-    <p class="muted" id="bMsg"></p>
+    <section class="nhom">
+      <div class="hang">
+        <div><label for="bUnit">Căn</label><select id="bUnit"></select></div>
+        <div><label for="bStatus">Trạng thái</label><select id="bStatus">
+          <option value="giu_cho">Giữ chỗ</option><option value="da_coc">Đã cọc</option>
+          <option value="dang_o">Đang ở</option><option value="ket_thuc">Kết thúc</option>
+          <option value="huy">Hủy</option></select></div>
+      </div>
+      <label for="bGuest">Khách</label>
+      <div class="o-kem">
+        <select id="bGuest"><option value="">— Chọn khách đã có —</option></select>
+        <button type="button" class="btn" id="bKhachMoi">+ Khách mới</button>
+      </div>
+      <div class="hang khach-moi hide">
+        <div><label for="bGuestName">Tên khách mới</label><input id="bGuestName" placeholder="Nguyễn Văn A"></div>
+        <div><label for="bGuestPhone">Số điện thoại</label><input id="bGuestPhone" inputmode="tel" placeholder="09…"></div>
+      </div>
+    </section>
+
+    <section class="nhom">
+      <div class="nhom-dau"><h4>Thời gian ở</h4>
+        <div class="doan" role="radiogroup" aria-label="Kiểu thuê">
+          <label><input type="radio" name="bTerm" value="ngan_han"><span>Theo đêm</span></label>
+          <label><input type="radio" name="bTerm" value="dai_han"><span>Theo tháng</span></label>
+        </div></div>
+      <div class="hang">
+        <div><label for="bStart">Ngày vào</label><input id="bStart" type="date"></div>
+        <div><label for="bEnd">Ngày trả phòng</label><input id="bEnd" type="date"></div>
+      </div>
+    </section>
+
+    <section class="nhom">
+      <div class="nhom-dau"><h4>Tiền phòng</h4>
+        <div class="doan" id="oCachGia" role="radiogroup" aria-label="Cách ghi giá">
+          <label><input type="radio" name="bCachGia" value="don"><span>Giá mỗi đêm</span></label>
+          <label><input type="radio" name="bCachGia" value="tong"><span>Trọn gói</span></label>
+        </div></div>
+      <label for="bRent" id="lblGia">Giá mỗi đêm</label>
+      <div class="o-don-vi"><input id="bRent" inputmode="numeric" data-tien><span id="bDonVi">đ / đêm</span></div>
+      <p class="phep-tinh" id="bPhepTinh" aria-live="polite"></p>
+    </section>
+
+    <section class="nhom">
+      <h4>Nguồn khách</h4>
+      <div class="hang">
+        <div><label for="bChannel">Kênh</label><select id="bChannel">
+          <option value="truc_tiep">Trực tiếp</option><option value="moi_gioi">Môi giới</option>
+          <option value="airbnb">Airbnb</option><option value="booking">Booking.com</option>
+          <option value="agoda">Agoda</option><option value="khac">Khác</option></select></div>
+        <div class="o-moi-gioi"><label for="bBroker">Tên môi giới</label><input id="bBroker"></div>
+      </div>
+      <div class="o-moi-gioi">
+        <label for="bCommission">Hoa hồng</label>
+        <div class="o-kem">
+          <input id="bCommission" inputmode="decimal">
+          <div class="doan" role="radiogroup" aria-label="Cách ghi hoa hồng">
+            <label><input type="radio" name="bCachHH" value="phan_tram"><span>%</span></label>
+            <label><input type="radio" name="bCachHH" value="so_tien"><span>Số tiền</span></label>
+          </div>
+        </div>
+        <p class="phep-tinh" id="bTinhHH" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <details class="nhom o-coc" id="bkCoc">
+      <summary><h4>Trả trước và cọc</h4><span class="tom-tat" id="ttCoc"></span></summary>
+      <div class="hang">
+        <div><label for="bDeposit">Khách trả trước (đ)</label><input id="bDeposit" inputmode="numeric" data-tien></div>
+        <div><label for="bDepStatus">Tình trạng</label><select id="bDepStatus">
+          <option value="chua_nhan">Chưa trả trước</option>
+          <option value="da_nhan">Đã trả trước</option>
+          <option value="khau_tru">Đã trừ vào tiền phòng</option></select></div>
+        <div><label for="bCoc">Cọc bảo đảm (đ)</label><input id="bCoc" inputmode="numeric" data-tien></div>
+        <div><label for="bCocTT">Tình trạng</label><select id="bCocTT"></select></div>
+      </div>
+      <p class="muted">Trả trước trừ thẳng vào tiền phòng, không hoàn lại. Cọc bảo đảm thì hoàn lại cuối kỳ.</p>
+    </details>
+
+    <details class="nhom" id="bkThem">
+      <summary><h4>Ghi chú và tùy chọn</h4><span class="tom-tat" id="ttThem"></span></summary>
+      <label for="bNote">Ghi chú</label><textarea id="bNote" rows="2"></textarea>
+      <label class="o-tick"><input type="checkbox" id="bFree">
+        <span>Miễn phí tiền phòng<small>Không tính vào doanh thu, dịch vụ phát sinh vẫn thu</small></span></label>
+      <label class="o-tick"><input type="checkbox" id="bChanOta">
+        <span>Chặn ngày này trên Airbnb<small>Bỏ chọn nếu chỉ giữ tạm: lịch Mô vẫn giữ, Airbnb vẫn bán</small></span></label>
+    </details>
   </div>
-  <div class="chan"><button class="btn" data-close>Hủy</button><button class="btn chinh" id="bSave">Lưu booking</button></div>
+  <p class="loi-form" id="bMsg" role="alert"></p>
+  <div class="chan">
+    <div class="tong-tien" id="bTong" aria-live="polite"></div>
+    <button class="btn" data-close>Hủy</button><button class="btn chinh" id="bSave">Lưu booking</button>
+  </div>
 </dialog>
 
 <dialog id="dlgDichVu">
@@ -166,7 +198,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="config.js?v=11"></script>
-<script src="assets/app.js?v=13"></script>
+<script src="assets/app.js?v=14"></script>
 <script src="assets/du-lieu.js?v=12"></script>
 <script src="assets/lich.js?v=13"></script>
 <script>
@@ -208,11 +240,19 @@ Mo.khoiDong(null, async (nguoi) => {
   $("#them").onclick = $("#themFab").onclick = () => moForm(null, D.units[0]?.id, vnToday());
   $("#bSave").onclick = luuBooking;
   $("#bUnit").onchange = goiYGia;
-  $("#bTerm").onchange = () => { nhanGia(); goiYGia(); };
+  $$('input[name="bTerm"]').forEach((o) => (o.onchange = doiKieuThue));
+  $$('input[name="bCachGia"]').forEach((o) => (o.onchange = doiCachGia));
+  $$('input[name="bCachHH"]').forEach((o) => (o.onchange = doiCachHoaHong));
   $("#bChannel").onchange = theoKenh;
   $("#bCocTT").innerHTML = Object.entries(Mo.TT_COC)
     .map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
-  $("#bFree").onchange = () => { nhanGia(); nhacTien(); };
+  $$("#dlgBooking [data-tien]").forEach((o) => (o.oninput = () => { chamHangNghin(o); veTien(); }));
+  $("#bCommission").oninput = (e) => {
+    if (chon("bCachHH") === "so_tien") chamHangNghin(e.target);
+    veTien();
+  };
+  ["#bFree", "#bChanOta", "#bNote", "#bDepStatus", "#bCocTT", "#bStart", "#bEnd"]
+    .forEach((id) => ($(id).onchange = veTien));
   $("#bKhachMoi").onclick = () => {
     const o = $(".khach-moi");
     o.classList.toggle("hide");
@@ -221,8 +261,6 @@ Mo.khoiDong(null, async (nguoi) => {
   $("#dLuu").onclick = luuDichVu;
   $("#dLoai").innerHTML = Object.entries(Mo.LOAI_THU_KHAC)
     .map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
-  $("#bRent").oninput = $("#bDeposit").oninput = nhacTien;
-  $("#bStart").onchange = $("#bEnd").onchange = demDem;
 
   await nap();
 });
@@ -289,98 +327,211 @@ async function veCanhBao() {
 }
 
 // ---------- Form tạo / sửa booking ----------
-function nhanGia() {
-  const ota = laOTA($("#bChannel").value);
-  const mienPhi = $("#bFree").value === "true";
-  $("#lblGia").textContent = mienPhi ? "Giá niêm yết (không thu) (đ)"
-    : ota ? "Nền tảng chuyển về (đ)"
-    : ($("#bTerm").value === "dai_han" ? "Giá thuê mỗi tháng (đ)" : "Tổng tiền thuê (đ)");
+// Ba cụm nút chọn một: bTerm (đêm / tháng) · bCachGia (đơn giá / trọn gói) · bCachHH (% / số tiền)
+const chon = (ten) => $(`input[name="${ten}"]:checked`)?.value;
+const datChon = (ten, v) => { $(`input[name="${ten}"][value="${v}"]`).checked = true; };
+const dinhDangSo = (n) => (n === null || n === undefined || n === "") ? "" : Number(n).toLocaleString("vi-VN");
+
+// Thêm dấu chấm hàng nghìn ngay khi gõ, giữ con trỏ đúng chỗ
+function chamHangNghin(o) {
+  const sau = o.value.slice(o.selectionEnd).replace(/\D/g, "").length;
+  o.value = dinhDangSo(soTu(o.value));
+  let i = o.value.length;
+  for (let n = 0; i > 0 && n < sau; i--) if (/\d/.test(o.value[i - 1])) n++;
+  o.setSelectionRange(i, i);
 }
 
-// Kênh OTA (Airbnb, Booking.com, Agoda): nền tảng thu tiền khách rồi chuyển khoản
-// thẳng cho Mô, nên không có khoản trả trước và không thu gì lúc khách nhận phòng.
-function theoKenh() {
-  const ota = laOTA($("#bChannel").value);
+// "7,5" → 7.5 · để trống → null · gõ sai → NaN
+function soPhanTram(v) {
+  const s = String(v).trim().replace("%", "").replace(",", ".").trim();
+  if (!s) return null;
+  return /^\d+(\.\d+)?$/.test(s) ? Math.round(Number(s) * 100) / 100 : NaN;
+}
+
+const kyForm = () => ({ start_date: $("#bStart").value, end_date: $("#bEnd").value,
+                        term_type: chon("bTerm"), channel: $("#bChannel").value });
+// Kênh OTA chuyển về một cục nên luôn ghi trọn gói; thuê tháng luôn ghi giá tháng
+const cachGia = () => laOTA($("#bChannel").value) ? "tong"
+  : chon("bTerm") === "dai_han" ? "don" : chon("bCachGia");
+
+// Số ghi vào bookings.rent_amount: thuê tháng = giá một tháng, còn lại = tổng cả kỳ
+function giaLuu() {
+  const v = soTu($("#bRent").value), ky = kyForm();
+  if (v === null || cachGia() === "tong" || Mo.laGiaThang(ky)) return v;
+  return v * Mo.kyThue(ky).so;
+}
+const tongForm = () => Mo.tongTienPhong({ ...kyForm(), rent_amount: giaLuu() });
+
+function hoaHongForm() {
+  if (chon("bCachHH") === "so_tien") return { phanTram: null, soTien: soTu($("#bCommission").value) };
+  const p = soPhanTram($("#bCommission").value), tong = tongForm();
+  return { phanTram: p, soTien: p === null || !tong ? null : Math.round(tong * p / 100) };
+}
+
+// Vẽ lại mọi con số và ô ẩn/hiện của form. Gọi sau mỗi thay đổi.
+let truocDo = null;                  // cách ghi giá + tổng ở lần vẽ trước, để quy đổi khi đổi cách ghi
+function veTien() {
+  const ky = kyForm(), { so, chu } = Mo.kyThue(ky), ota = laOTA(ky.channel);
+  const thang = ky.term_type === "dai_han", cach = cachGia();
+  const gia = soTu($("#bRent").value), tong = tongForm(), mienPhi = $("#bFree").checked;
+
+  $("#oCachGia").classList.toggle("hide", ota || thang);
+  $("#lblGia").textContent = ota ? "Số tiền nền tảng chuyển về" : cach === "tong" ? "Tổng tiền cả kỳ"
+    : thang ? "Giá mỗi tháng" : "Giá mỗi đêm";
+  $("#bDonVi").textContent = cach === "tong" ? "đ" : thang ? "đ / tháng" : "đ / đêm";
+  $("#bPhepTinh").textContent = ota ? "Nền tảng thu tiền của khách rồi chuyển khoản cho Mô, không thu gì lúc nhận phòng."
+    : gia === null || !so ? ""
+    : cach === "tong" ? `${chu}, trung bình ${tien(gia / so)} mỗi đêm`
+    : `${dinhDangSo(gia)} × ${chu} = ${tien(tong)}`
+      + (thang && themThang(ky.start_date, 1) > ky.end_date ? " (chưa đủ tháng, tính tròn 1 tháng)" : "");
+
+  // Môi giới và hoa hồng chỉ hiện khi cần
+  const coMG = ["moi_gioi", "khac"].includes(ky.channel) || $("#bBroker").value || $("#bCommission").value;
+  $$(".o-moi-gioi").forEach((el) => el.classList.toggle("hide", !coMG));
+  const hh = hoaHongForm();
+  $("#bTinhHH").textContent = hh.phanTram === null ? ""
+    : !(hh.phanTram <= 100) ? "Mức hoa hồng phải là số từ 0 đến 100."
+    : !tong ? "Điền tiền phòng để tính ra số tiền hoa hồng."
+    : `${String(hh.phanTram).replace(".", ",")}% × ${tien(tong)} = ${tien(hh.soTien)}`;
+
   $$(".o-coc").forEach((el) => el.classList.toggle("hide", ota));
-  if (ota) { $("#bDeposit").value = ""; $("#bDepStatus").value = "chua_nhan"; }
-  nhanGia(); nhacTien();
+  const truoc = soTu($("#bDeposit").value), coc = soTu($("#bCoc").value);
+  const daNhan = $("#bDepStatus").value !== "chua_nhan";
+  $("#ttCoc").textContent = [
+    truoc ? `Trả trước ${tien(truoc)}${daNhan ? "" : " (chưa nhận)"}` : "",
+    coc ? `Cọc ${tien(coc)} (${Mo.TT_COC[$("#bCocTT").value].toLowerCase()})` : "",
+  ].filter(Boolean).join(" · ") || "Chưa có";
+  $("#ttThem").textContent = [
+    mienPhi ? "Miễn phí tiền phòng" : "",
+    $("#bChanOta").checked ? "" : "Không chặn Airbnb",
+    $("#bNote").value.trim() ? "Có ghi chú" : "",
+  ].filter(Boolean).join(" · ");
+
+  const conLai = !ota && truoc && daNhan ? tong - truoc : null;
+  $("#bTong").innerHTML = `<small>${so ? esc(chu) + " · " : ""}Tổng tiền phòng</small>
+    <b>${mienPhi ? "Miễn phí" : tong ? tien(tong) : "—"}</b>${mienPhi || conLai === null ? ""
+      : conLai < 0 ? `<small class="co">Trả trước lớn hơn tiền phòng</small>`
+      : `<small>Còn lại sau trả trước ${tien(conLai)}</small>`}`;
+  truocDo = { cach, tong };
 }
 
-function nhacTien() {
-  const el = $("#bTienTin");
-  if ($("#bFree").value === "true") {
-    el.className = "nhac-tien nen-tang";
-    el.textContent = "Miễn phí tiền phòng — không tính vào doanh thu. Dịch vụ phát sinh vẫn thu bình thường.";
-    return;
+// Đổi qua lại đơn giá ↔ trọn gói (kể cả khi đổi sang kênh OTA): quy đổi để giữ nguyên tổng tiền
+function doiCachGia() {
+  const cach = cachGia(), { so } = Mo.kyThue(kyForm());
+  if (truocDo && truocDo.cach !== cach && truocDo.tong && so) {
+    $("#bRent").value = dinhDangSo(cach === "tong" ? truocDo.tong : Math.round(truocDo.tong / so));
   }
-  if (laOTA($("#bChannel").value)) {
-    el.className = "nhac-tien nen-tang";
-    el.textContent = "Nền tảng thu tiền của khách và chuyển khoản thẳng về tài khoản Mô — không thu gì lúc nhận phòng.";
-    return;
-  }
-  const gia = soTu($("#bRent").value) ?? 0, truoc = soTu($("#bDeposit").value) ?? 0;
-  if (!gia && !truoc) return (el.textContent = "", el.className = "nhac-tien");
-  el.className = "nhac-tien";
-  el.textContent = truoc > gia
-    ? "Khoản trả trước đang lớn hơn tiền phòng — kiểm tra lại."
-    : `Khách đã trả trước ${tien(truoc)} · còn thu khi nhận phòng ${tien(Math.max(0, gia - truoc))}. Khoản trả trước trừ thẳng vào tiền phòng, không hoàn lại.`;
+  veTien();
 }
+
+function theoKenh() {
+  if (laOTA($("#bChannel").value)) {       // OTA không có khoản trả trước
+    $("#bDeposit").value = ""; $("#bDepStatus").value = "chua_nhan";
+  }
+  doiCachGia();
+}
+
+// Booking mới: điền sẵn giá niêm yết của căn, nhưng không đè lên giá đã gõ tay
+let giaGoiY = "";
 function goiYGia() {
-  if (sua) return;                       // đang sửa thì giữ nguyên giá đã lưu
-  const u = D.units.find((x) => x.id === $("#bUnit").value);
-  if (!u) return;
-  const g = $("#bTerm").value === "dai_han" ? u.list_rent_month : u.list_rent_night;
-  if (g) $("#bRent").value = g;
+  if (!sua && cachGia() === "don" && [giaGoiY, ""].includes($("#bRent").value)) {
+    $("#bRent").value = giaGoiY = giaNiemYet();
+  }
+  veTien();
 }
-function demDem() {
-  const a = $("#bStart").value, b = $("#bEnd").value;
-  $("#bSoDem").textContent = (!a || !b || b <= a) ? "—" : soNgay(a, b) + " đêm";
+function giaNiemYet() {
+  const u = D.units.find((x) => x.id === $("#bUnit").value);
+  return dinhDangSo(chon("bTerm") === "dai_han" ? u?.list_rent_month : u?.list_rent_night);
+}
+
+// Giá đêm và giá tháng là hai số khác hẳn nhau nên đổi kiểu thuê thì không giữ số cũ
+function doiKieuThue() {
+  if (laOTA($("#bChannel").value)) return veTien();
+  if (sua && chon("bTerm") === sua.term_type) napGia(sua);
+  else { datChon("bCachGia", "don"); $("#bRent").value = giaGoiY = giaNiemYet(); }
+  veTien();
+}
+
+// Đọc giá đã lưu: chia chẵn cho số đêm thì hiện giá mỗi đêm, không thì hiện trọn gói cho khỏi lệch
+function napGia(b) {
+  const gia = b?.rent_amount ?? null, dem = b ? soNgay(b.start_date, b.end_date) : 0;
+  const donGia = gia === null || gia % dem === 0;
+  datChon("bCachGia", donGia ? "don" : "tong");
+  $("#bRent").value = dinhDangSo(gia !== null && cachGia() === "don" && !Mo.laGiaThang(b) ? gia / dem : gia);
+}
+
+// Chỉ hiện lại % khi nó còn khớp số tiền đã lưu (số tiền có thể đã bị sửa qua bot Lễ tân)
+function napHoaHong(b) {
+  const p = b?.commission_percent ?? null, soTien = b?.commission_amount ?? null;
+  datChon("bCachHH", "phan_tram");
+  $("#bCommission").value = p === null ? "" : String(Number(p)).replace(".", ",");
+  if (soTien !== null && hoaHongForm().soTien !== soTien) {
+    datChon("bCachHH", "so_tien");
+    $("#bCommission").value = dinhDangSo(soTien);
+  }
+}
+
+function doiCachHoaHong() {
+  const tong = tongForm(), o = $("#bCommission");
+  if (chon("bCachHH") === "so_tien") {
+    const p = soPhanTram(o.value);
+    o.value = p !== null && p <= 100 && tong ? dinhDangSo(Math.round(tong * p / 100)) : "";
+  } else {
+    const v = soTu(o.value), p = v && tong ? Math.round(v / tong * 10000) / 100 : null;
+    o.value = p !== null && p <= 100 ? String(p).replace(".", ",") : "";
+  }
+  veTien();
 }
 
 function moForm(b, unitId, ngay) {
   sua = b;
   $("#bkTitle").textContent = b ? `Sửa booking #${b.id}` : "Booking mới";
   $("#bUnit").value = b?.unit_id ?? unitId ?? D.units[0]?.id;
-  $("#bTerm").value = b?.term_type ?? "dai_han";
+  datChon("bTerm", b?.term_type ?? "dai_han");
   $("#bStart").value = b?.start_date ?? ngay ?? vnToday();
   $("#bEnd").value = b?.end_date ?? themThang(ngay ?? vnToday(), 1);
   $("#bGuest").value = b?.guest_id ?? "";
   $("#bGuestName").value = ""; $("#bGuestPhone").value = "";
   $(".khach-moi").classList.add("hide");
-  $("#bRent").value = b?.rent_amount ?? "";
-  $("#bDeposit").value = b?.deposit_amount ?? "";
-  $("#bDepStatus").value = b?.deposit_status ?? "chua_nhan";
   $("#bStatus").value = b?.status ?? "giu_cho";
   $("#bChannel").value = b?.channel ?? "truc_tiep";
   $("#bBroker").value = b?.broker_name ?? "";
-  $("#bCommission").value = b?.commission_amount ?? "";
-  $("#bCoc").value = b?.security_deposit ?? "";
+  $("#bDeposit").value = dinhDangSo(b?.deposit_amount);
+  $("#bDepStatus").value = b?.deposit_status ?? "chua_nhan";
+  $("#bCoc").value = dinhDangSo(b?.security_deposit);
   $("#bCocTT").value = b?.security_deposit_status ?? "chua_thu";
-  $("#bFree").value = String(!!b?.is_free);
-  $("#bChanOta").value = String(b?.chan_ota ?? true);
+  $("#bFree").checked = !!b?.is_free;
+  $("#bChanOta").checked = b?.chan_ota ?? true;
   $("#bNote").value = b?.note ?? "";
   $("#bMsg").textContent = "";
-  theoKenh(); if (!b) goiYGia(); demDem();
+  truocDo = null; giaGoiY = "";
+  napGia(b); napHoaHong(b);
+  theoKenh(); goiYGia();
+  $("#bkCoc").open = !!(b?.deposit_amount || b?.security_deposit);
+  $("#bkThem").open = !!(b?.note || b?.is_free || b?.chan_ota === false);
   $("#dlgBooking").showModal();
+  $("#dlgBooking .than").scrollTop = 0;
 }
 
 async function luuBooking() {
+  const hh = hoaHongForm();
   const row = {
     unit_id: $("#bUnit").value,
     start_date: $("#bStart").value,
     end_date: $("#bEnd").value,
-    term_type: $("#bTerm").value,
-    rent_amount: soTu($("#bRent").value),
+    term_type: chon("bTerm"),
+    rent_amount: giaLuu(),
     deposit_amount: soTu($("#bDeposit").value),
     deposit_status: $("#bDepStatus").value,
     status: $("#bStatus").value,
     channel: $("#bChannel").value,
     broker_name: $("#bBroker").value.trim() || null,
-    commission_amount: soTu($("#bCommission").value),
+    commission_amount: hh.soTien,
+    commission_percent: hh.phanTram,
     security_deposit: soTu($("#bCoc").value),
     security_deposit_status: $("#bCocTT").value,
-    is_free: $("#bFree").value === "true",
-    chan_ota: $("#bChanOta").value === "true",
+    is_free: $("#bFree").checked,
+    chan_ota: $("#bChanOta").checked,
     note: $("#bNote").value.trim() || null,
     guest_id: $("#bGuest").value || null,
   };
@@ -388,6 +539,7 @@ async function luuBooking() {
   if (!row.unit_id) return bao("Chọn căn trước đã.");
   if (!row.start_date || !row.end_date) return bao("Điền ngày vào và ngày trả phòng.");
   if (row.end_date <= row.start_date) return bao("Ngày trả phòng phải sau ngày vào.");
+  if (hh.phanTram !== null && !(hh.phanTram <= 100)) return bao("Mức hoa hồng phải là số từ 0 đến 100.");
 
   // Quy tắc như các phần mềm quản lý lưu trú: khách chưa thanh toán xong thì
   // lượt thuê còn treo, không đóng sang "Đã trả phòng" được.
@@ -466,7 +618,8 @@ async function veThanhToan() {
   $("#ttBody").innerHTML = `
     <h3>Tình trạng <span class="nhan-tt ${n.lop}">${esc(n.chu)}</span></h3>
     <div class="bang-khung"><table class="bang tt-tien"><tbody>
-      <tr><td>Tiền phòng</td><td class="so">${tien(b.rent_amount)}</td></tr>
+      <tr><td>${"Tiền phòng" + (Mo.laGiaThang(b) && b.rent_amount
+        ? ` <small class="muted">(${tien(b.rent_amount)} × ${Mo.kyThue(b).chu})</small>` : "")}</td><td class="so">${tien(b.rent_amount == null ? null : Mo.tongTienPhong(b))}</td></tr>
       ${t.tienDvu ? `<tr><td>Dịch vụ thêm · điện nước</td><td class="so">${tien(t.tienDvu)}</td></tr>` : ""}
       <tr class="tong"><td>Tổng phải thu</td><td class="so">${tien(t.tongPhaiThu)}</td></tr>
       <tr><td>Đã thu</td><td class="so">${tien(t.daThu)}</td></tr>
@@ -680,11 +833,13 @@ async function moChiTiet(id) {
     <p>${ddmmyy(b.start_date)} → ${ddmmyy(b.end_date)} · ${dem} đêm
       · ${b.term_type === "dai_han" ? "dài hạn" : "ngắn hạn"} · <b>${TRANG_THAI[b.status] ?? b.status}</b>
       · Kênh: ${KENH[b.channel] ?? "—"}${b.broker_name ? " · " + esc(b.broker_name) : ""}${
-        b.commission_amount ? " · hoa hồng " + tien(b.commission_amount) : ""}</p>
+        b.commission_amount ? " · hoa hồng " + tien(b.commission_amount)
+          + (b.commission_percent ? ` (${String(Number(b.commission_percent)).replace(".", ",")}%)` : "") : ""}</p>
 
     <h3>Tình trạng thanh toán ${nhan}</h3>
     <div class="bang-khung"><table class="bang tt-tien"><tbody>
-      ${dongTien("Tiền phòng" + (b.term_type === "dai_han" ? " (theo tháng)" : ""), b.rent_amount)}
+      ${dongTien("Tiền phòng" + (Mo.laGiaThang(b) && b.rent_amount
+        ? ` <small class="muted">(${tien(b.rent_amount)} × ${Mo.kyThue(b).chu})</small>` : ""), b.rent_amount == null ? null : Mo.tongTienPhong(b))}
       ${tienDvu ? dongTien("Dịch vụ thêm · điện nước", tienDvu) : ""}
       ${dongTien("Tổng phải thu", tongPhaiThu, true)}
       ${ota ? dongTien("Nền tảng chuyển về", daThu)
