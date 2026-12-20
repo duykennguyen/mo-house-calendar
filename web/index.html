@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Lora:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=17">
+<link rel="stylesheet" href="assets/style.css?v=18">
 </head>
 <body>
 <div class="wrap">
@@ -103,7 +103,10 @@
         <option value="giu_cho">Giữ chỗ</option><option value="da_coc">Đã cọc</option>
         <option value="dang_o">Đang ở</option><option value="ket_thuc">Kết thúc</option>
         <option value="huy">Hủy</option></select>
-      <label for="bNote">Ghi chú</label><textarea id="bNote" rows="2"></textarea>
+      <label class="o-tick" title="Bỏ chọn nếu chỉ giữ tạm: lịch Mô vẫn giữ, Airbnb vẫn bán"><input type="checkbox" id="bChanOta">
+        <span>Chặn ngày này trên Airbnb</span></label>
+      <label class="o-tick" title="Không tính vào doanh thu, dịch vụ phát sinh vẫn thu"><input type="checkbox" id="bFree">
+        <span>Miễn phí tiền phòng</span></label>
     </section>
     </div>
 
@@ -157,13 +160,17 @@
       </div>
     </section>
 
-    <details class="nhom" id="bkThem">
-      <summary><h4>Tùy chọn khác</h4><span class="tom-tat" id="ttThem"></span></summary>
-      <label class="o-tick"><input type="checkbox" id="bFree">
-        <span>Miễn phí tiền phòng<small>Không tính vào doanh thu, dịch vụ phát sinh vẫn thu</small></span></label>
-      <label class="o-tick"><input type="checkbox" id="bChanOta">
-        <span>Chặn ngày này trên Airbnb<small>Bỏ chọn nếu chỉ giữ tạm: lịch Mô vẫn giữ, Airbnb vẫn bán</small></span></label>
-    </details>
+    <section class="nhom" id="bkGhiChu">
+      <h4>Ghi chú và đính kèm</h4>
+      <label for="bNote" class="an-chu">Ghi chú</label><textarea id="bNote" rows="2" placeholder="Giờ đến, số khách, yêu cầu riêng…"></textarea>
+      <div class="dinh-kem">
+        <button type="button" class="btn" id="bChonTep" title="Chọn file, kéo thả vào form hoặc dán ảnh (Ctrl+V). Tối đa 10 MB mỗi file.">+ Thêm ảnh, file</button>
+        <span class="muted" id="bTepTin" aria-live="polite"></span>
+        <input type="file" id="bTep" class="hide" multiple accept="image/*,.heic,.heif,.pdf,.doc,.docx,.xls,.xlsx">
+      </div>
+      <ul class="ds-tep" id="bDsTep"></ul>
+    </section>
+
     </div>
   </div>
   <p class="loi-form" id="bMsg" role="alert"></p>
@@ -255,13 +262,24 @@ Mo.khoiDong(null, async (nguoi) => {
     if (chon("bCachHH") === "so_tien") chamHangNghin(e.target);
     veTien();
   };
-  ["#bFree", "#bChanOta", "#bDepStatus", "#bCocTT", "#bStart", "#bEnd"]
+  ["#bFree", "#bDepStatus", "#bCocTT", "#bStart", "#bEnd"]
     .forEach((id) => ($(id).onchange = veTien));
   $("#bKhachMoi").onclick = () => {
     const o = $(".khach-moi");
     o.classList.toggle("hide");
     if (!o.classList.contains("hide")) { $("#bGuest").value = ""; $("#bGuestName").focus(); }
   };
+  $("#bChonTep").onclick = () => $("#bTep").click();
+  $("#bTep").onchange = (e) => { themTep(e.target.files); e.target.value = ""; };
+  $("#bDsTep").onclick = (e) => {
+    const { xoaTep: id, boTep: i } = e.target.dataset;
+    if (id) xoaTep(Number(id));
+    if (i) { tepCho.splice(Number(i), 1); veTep(); }
+  };
+  const bk = $("#dlgBooking");
+  bk.ondragover = (e) => e.preventDefault();
+  bk.ondrop = (e) => { e.preventDefault(); if (e.dataTransfer.files.length) themTep(e.dataTransfer.files); };
+  bk.onpaste = (e) => { if (e.clipboardData.files.length) { e.preventDefault(); themTep(e.clipboardData.files); } };
   $("#dLuu").onclick = luuDichVu;
   $("#dLoai").innerHTML = Object.entries(Mo.LOAI_THU_KHAC)
     .map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
@@ -405,10 +423,6 @@ function veTien() {
     truoc ? `Trả trước ${tien(truoc)}${daNhan ? "" : " (chưa nhận)"}` : "",
     coc ? `Cọc ${tien(coc)} (${Mo.TT_COC[$("#bCocTT").value].toLowerCase()})` : "",
   ].filter(Boolean).join(" · ") || "Chưa có";
-  $("#ttThem").textContent = [
-    mienPhi ? "Miễn phí tiền phòng" : "",
-    $("#bChanOta").checked ? "" : "Không chặn Airbnb",
-  ].filter(Boolean).join(" · ");
 
   const conLai = !ota && truoc && daNhan ? tong - truoc : null;
   $("#bTong").innerHTML = `<small>${so ? esc(chu) + " · " : ""}Tổng tiền phòng</small>
@@ -512,9 +526,112 @@ function moForm(b, unitId, ngay) {
   theoKenh(); goiYGia();
   const manRong = matchMedia("(min-width: 620px)").matches;   // đủ chỗ thì mở hết, khỏi phải bấm
   $("#bkCoc").open = manRong || !!(b?.deposit_amount || b?.security_deposit);
-  $("#bkThem").open = manRong || !!(b?.is_free || b?.chan_ota === false);
+  napTep(b);
   $("#dlgBooking").showModal();
   $("#dlgBooking .than").scrollTop = 0;
+}
+
+// ---------- File đính kèm của booking ----------
+// Cùng kho riêng tư với ảnh gửi qua bot Lễ tân. File mới chọn nằm chờ trong tepCho,
+// bấm Lưu booking mới tải lên; bấm Hủy thì không có gì được gửi đi.
+const KHO_TEP = "chung-tu-khach", TEP_TOI_DA = 10 * 1024 * 1024;
+const LOAI_FILE = {
+  jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp",
+  heic: "image/heic", heif: "image/heif", pdf: "application/pdf", doc: "application/msword",
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  xls: "application/vnd.ms-excel",
+  xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+};
+const LOAI_TEP = { passport: "Hộ chiếu", cccd: "CCCD", ghi_chu: "Ghi chú", khac: "File" };
+const tenTep = (f) => f.caption || LOAI_TEP[f.kind] || "File";
+const laAnh = (mime) => /^image\/(jpeg|png|webp)$/.test(mime ?? "");
+let tepCho = [], tepCu = [];
+
+// Kho riêng tư: link ký hết hạn sau 1 giờ. Word, Excel thì tải về kèm đúng tên file.
+async function kemLink(ds) {
+  if (!ds.length) return [];
+  const { data } = await sb.storage.from(KHO_TEP).createSignedUrls(ds.map((f) => f.path), 3600);
+  return ds.map((f, i) => {
+    const url = data?.[i]?.signedUrl;
+    const xemDuoc = laAnh(f.mime) || f.mime === "application/pdf";
+    return { ...f, url: url && !xemDuoc ? `${url}&download=${encodeURIComponent(tenTep(f))}` : url };
+  });
+}
+
+async function napTep(b) {
+  tepCu = []; tepCho = []; veTep();
+  if (!b) return;
+  const { data } = await sb.from("booking_files").select("id,path,kind,caption,mime")
+    .eq("booking_id", b.id).is("deleted_at", null).order("created_at");
+  const ds = await kemLink(data ?? []);
+  if (sua !== b) return;                   // đã chuyển sang booking khác trong lúc chờ
+  tepCu = ds; veTep();
+}
+
+function veTep() {
+  $("#bDsTep").innerHTML = tepCu.map((f) => `<li>
+      ${f.url ? `<a href="${esc(f.url)}" target="_blank" rel="noopener" title="${esc(tenTep(f))}">${esc(tenTep(f))}</a>`
+              : `<span title="Không mở được">${esc(tenTep(f))}</span>`}
+      ${me.isAdmin ? `<button type="button" data-xoa-tep="${f.id}" aria-label="Xóa ${esc(tenTep(f))}">×</button>` : ""}</li>`)
+    .concat(tepCho.map((f, i) => `<li class="cho"><span title="${esc(f.name)}">${esc(f.name)}</span>
+      <button type="button" data-bo-tep="${i}" aria-label="Bỏ ${esc(f.name)}">×</button></li>`)).join("");
+  $("#bTepTin").textContent = tepCho.length ? `${tepCho.length} file chờ bấm Lưu` : "Tự xóa 3 tháng sau khi lưu, nếu khách đã trả phòng";
+}
+
+const duoiTep = (ten) => ten.split(".").pop().toLowerCase();
+function themTep(files) {
+  const hong = [];
+  for (const f of files) {
+    const duoi = duoiTep(f.name);
+    if (!LOAI_FILE[duoi]) hong.push(`${f.name}: chỉ nhận ảnh, PDF, Word, Excel`);
+    else if (f.size > TEP_TOI_DA && !laAnh(LOAI_FILE[duoi])) hong.push(`${f.name}: nặng quá 10 MB`);
+    else tepCho.push(f);
+  }
+  $("#bMsg").textContent = hong.join(" · ");
+  veTep();
+}
+
+// Ảnh chụp điện thoại thường 3–8 MB: thu về cạnh dài 2000px, vẫn đọc rõ chữ mà đỡ tốn kho (1 GB)
+async function thuGonAnh(f) {
+  if (f.size < 1024 * 1024) return null;
+  try {
+    const anh = await createImageBitmap(f);
+    const tyLe = Math.min(1, 2000 / Math.max(anh.width, anh.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(anh.width * tyLe); c.height = Math.round(anh.height * tyLe);
+    const ve = c.getContext("2d");
+    ve.fillStyle = "#fff"; ve.fillRect(0, 0, c.width, c.height);
+    ve.drawImage(anh, 0, 0, c.width, c.height);
+    const nho = await new Promise((r) => c.toBlob(r, "image/jpeg", .85));
+    return nho && nho.size < f.size ? nho : null;
+  } catch { return null; }                 // không đọc được thì gửi nguyên bản
+}
+
+// Trả về chuỗi lỗi, hoặc null nếu xong
+async function taiTepLen(bookingId, f) {
+  let duoi = duoiTep(f.name), mime = LOAI_FILE[duoi], nd = f;
+  const nho = laAnh(mime) ? await thuGonAnh(f) : null;
+  if (nho) { nd = nho; duoi = "jpg"; mime = "image/jpeg"; }
+  if (nd.size > TEP_TOI_DA) return "nặng quá 10 MB";
+  const path = `${bookingId}/${Date.now()}-${crypto.randomUUID().slice(0, 8)}-khac.${duoi}`;
+  // Bọc lại để loại file luôn đúng: Windows hay để trống với HEIC, Word, Excel
+  const { error: e1 } = await sb.storage.from(KHO_TEP)
+    .upload(path, new Blob([nd], { type: mime }), { contentType: mime });
+  if (e1) return e1.message;
+  const { error: e2 } = await sb.from("booking_files")
+    .insert({ booking_id: bookingId, path, kind: "khac", caption: f.name, mime, size_bytes: nd.size });
+  if (e2) { await sb.storage.from(KHO_TEP).remove([path]); return e2.message; }
+  return null;
+}
+
+async function xoaTep(id) {
+  const f = tepCu.find((x) => x.id === id);
+  if (!f || !confirm(`Xóa hẳn "${tenTep(f)}"? Không lấy lại được.`)) return;
+  const { error: e1 } = await sb.storage.from(KHO_TEP).remove([f.path]);
+  const { error: e2 } = e1 ? {} : await sb.from("booking_files").delete().eq("id", id);
+  if (e1 || e2) return toast("Lỗi: " + (e1 ?? e2).message);
+  tepCu = tepCu.filter((x) => x !== f); veTep();
+  toast("Đã xóa file");
 }
 
 async function luuBooking() {
@@ -576,20 +693,36 @@ async function luuBooking() {
     row.guest_id = g.id;
   }
 
-  const { error } = sua
+  const { data: luu, error } = sua
     ? await sb.from("bookings").update(row).eq("id", sua.id)
-    : await sb.from("bookings").insert(row);
-  $("#bSave").disabled = false;
+    : await sb.from("bookings").insert(row).select("id").single();
   if (error) {
+    $("#bSave").disabled = false;
     // Trùng với căn liên quan (Lá É ↔ Thơm…) thì database nói rõ căn nào, ngày nào
     return bao(error.code === "23P01"
       ? (error.message?.startsWith("Trùng lịch") ? error.message : "Căn này đã có khách trong khoảng ngày đó.")
         + " Chọn ngày khác hoặc căn khác."
       : "Lỗi: " + error.message);
   }
+  // Booking đã lưu xong mới tải file lên, vì booking mới tới đây mới có số
+  const id = sua?.id ?? luu.id, hong = [];
+  for (const [i, f] of tepCho.entries()) {
+    $("#bTepTin").textContent = `Đang tải file ${i + 1}/${tepCho.length}…`;
+    const loi = await taiTepLen(id, f).catch((e) => e.message);
+    if (loi) hong.push({ f, loi });
+  }
+  $("#bSave").disabled = false;
   $("#dlgBooking").close();
   toast(sua ? "Đã lưu booking" : "Đã tạo booking");
   await nap();
+  if (hong.length) {                         // mở lại với đúng các file chưa lên để bấm Lưu thử lại
+    const b = D.bookings.find((x) => x.id === id);
+    if (!b) return toast(`Booking đã lưu, nhưng ${hong.length} file chưa tải lên được`);
+    moForm(b);
+    await napTep(sua);
+    tepCho = hong.map((x) => x.f); veTep();
+    bao(`Booking đã lưu, nhưng chưa tải được: ${hong.map((x) => `${x.f.name} (${x.loi})`).join(", ")}. Bấm Lưu để thử lại.`);
+  }
 }
 
 // ---------- Thanh toán ----------
@@ -793,20 +926,15 @@ async function moChiTiet(id) {
     me.canBook ? sb.from("booking_files").select("id,path,kind,caption,mime,created_by,created_at")
       .eq("booking_id", id).is("deleted_at", null).order("created_at") : Promise.resolve({ data: [] }),
   ]);
-  // Kho ảnh riêng tư: mở bằng link ký, hết hạn sau 1 giờ
-  const dsTep = tep ?? [];
-  const linkKy = dsTep.length
-    ? ((await sb.storage.from("chung-tu-khach").createSignedUrls(dsTep.map((f) => f.path), 3600)).data ?? [])
-    : [];
-  const LOAI_TEP = { passport: "Hộ chiếu", cccd: "CCCD", ghi_chu: "Ghi chú", khac: "Ảnh" };
-  const oTep = dsTep.map((f, i) => {
-    const url = linkKy[i]?.signedUrl;
-    const nhan = `${LOAI_TEP[f.kind] ?? "Ảnh"}${f.caption ? " · " + esc(f.caption) : ""}`;
-    const xem = !url ? `<span class="muted">(không mở được)</span>`
-      : f.mime === "application/pdf" ? `<a href="${esc(url)}" target="_blank" rel="noopener">📄 Mở PDF</a>`
-      : `<a href="${esc(url)}" target="_blank" rel="noopener"><img src="${esc(url)}" alt="${nhan}" loading="lazy"
-           style="width:100%;height:120px;object-fit:cover;border-radius:6px;border:1px solid var(--vien,#C9B6A4)"></a>`;
-    return `<figure style="margin:0">${xem}<figcaption class="muted" style="font-size:12px;margin-top:4px">${nhan}<br>${
+  const dsTep = await kemLink(tep ?? []);
+  const oTep = dsTep.map((f) => {
+    const nhan = esc(f.kind === "khac" || !f.caption ? tenTep(f) : `${LOAI_TEP[f.kind]} · ${f.caption}`);
+    const xem = !f.url ? `<span class="muted">(không mở được)</span>`
+      : `<a href="${esc(f.url)}" target="_blank" rel="noopener">${laAnh(f.mime)
+        ? `<img src="${esc(f.url)}" alt="${nhan}" loading="lazy"
+           style="width:100%;height:120px;object-fit:cover;border-radius:6px;border:1px solid var(--vien)">`
+        : f.mime === "application/pdf" ? "Mở PDF" : "Tải file về"}</a>`;
+    return `<figure style="margin:0;overflow-wrap:anywhere">${xem}<figcaption class="muted" style="font-size:12px;margin-top:4px">${nhan}<br>${
       esc(f.created_by ?? "")} · ${when(f.created_at)}</figcaption></figure>`;
   }).join("");
   const homNay = vnToday();
@@ -863,10 +991,10 @@ async function moChiTiet(id) {
           <td>${esc(Mo.LOAI_THU_KHAC[d.kind] ?? d.kind)}</td><td class="so">${tien(d.amount)}</td></tr>`).join("")}
         </tbody></table></div>`
       : `<p class="muted">Khách chưa dùng dịch vụ thêm nào.</p>`}
-    ${b.note || dsTep.length ? `<h3>Ghi chú${dsTep.length ? " &amp; giấy tờ" : ""}</h3>` : ""}
+    ${b.note || dsTep.length ? `<h3>Ghi chú${dsTep.length ? " &amp; đính kèm" : ""}</h3>` : ""}
     ${b.note ? `<p class="muted">${esc(b.note)}</p>` : ""}
     ${dsTep.length ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px">${oTep}</div>
-      <p class="muted" style="font-size:12px">Ảnh giấy tờ chỉ quản trị và quản lý xem được, tự xóa khi đã lưu 3 tháng và khách đã trả phòng. Thêm ảnh: gửi cho bot Lễ tân kèm chú thích “#${b.id}”.</p>` : ""}
+      <p class="muted" style="font-size:12px">File chỉ quản trị và quản lý xem được, tự xóa khi đã lưu 3 tháng và khách đã trả phòng. Thêm file: bấm Sửa, hoặc gửi cho bot Lễ tân kèm chú thích “#${b.id}”.</p>` : ""}
     <h3>Lịch thu tiền</h3>
     ${dong ? `<div class="bang-khung"><table class="bang"><thead><tr><th>Kỳ</th><th>Hạn</th><th>Phải thu</th><th>Đã thu</th><th></th></tr></thead><tbody>${dong}</tbody></table></div>`
            : `<p class="muted">Chưa có lịch thu tiền.</p>`}
